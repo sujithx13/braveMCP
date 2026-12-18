@@ -93,6 +93,15 @@ brave-mcp launch             Launch Brave with --remote-debugging-port=9222
 
 Environment variable: `BRAVE_CDP_URL` overrides the default `http://127.0.0.1:9222`.
 
+## Background Automation (No Focus Stealing)
+
+When `brave-browser` is attached to your active Brave window, UI input tools (`click`, `type_text`, `press_key`, and `select_page` with `bringToFront: true`) can switch tabs or steal window focus.
+
+To run commands or read state in a background tab without interrupting your active window:
+
+- Do not pass `bringToFront: true` to `select_page`.
+- Use `evaluate_script` against the target `pageId` to read DOM state and dispatch events (for example, `ClipboardEvent('paste')` + `KeyboardEvent('keydown')` on `.xterm-helper-textarea` for web terminals) directly inside that tab's JS context.
+
 ## License
 
 MIT
