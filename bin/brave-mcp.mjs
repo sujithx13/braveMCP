@@ -110,11 +110,31 @@ async function fetchJson(url) {
   return res.json();
 }
 
-async function runStatus(cdpUrl) {
+async function runStatus(cdpUrl, asJson = false) {
   try {
     const version = await fetchJson(`${cdpUrl}/json/version`);
     const targets = await fetchJson(`${cdpUrl}/json/list`);
     const pages = targets.filter((t) => t.type === "page");
+
+    if (asJson) {
+      console.log(
+        JSON.stringify(
+          {
+            cdpUrl,
+            browser: version.Browser || "unknown",
+            openTabs: pages.length,
+            tabs: pages.map((p) => ({
+              id: p.id,
+              title: p.title || "(untitled)",
+              url: p.url,
+            })),
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
 
     console.log(`CDP endpoint: ${cdpUrl}`);
     console.log(`Browser:      ${version.Browser || "unknown"}`);
@@ -128,6 +148,29 @@ async function runStatus(cdpUrl) {
   } catch (err) {
     console.error(`Brave CDP is not reachable at ${cdpUrl} (${err.message}).`);
     console.error(`Run "brave-mcp launch" or start Brave with --remote-debugging-port=${DEFAULT_PORT}.`);
+    process.exit(1);
+  }
+}
+
+async function runDoctor(cdpUrl) {
+  const nodeMajor = Number(process.versions.node.split(".")[0]);
+  const braveBin = findBraveBinary();
+  let cdpOk = false;
+  let browserName = null;
+
+  try {
+    const version = await fetchJson(`${cdpUrl}/json/version`);
+    cdpOk = true;
+    browserName = version.Browser || "unknown";
+  } catch {
+    cdpOk = false;
+  }
+
+  console.log(`Node.js:      ${process.version} (${nodeMajor >= 20 ? "ok" : "requires >=20"})`);
+  console.log(`Brave binary: ${braveBin || "not found in standard paths"}`);
+  console.log(`CDP (${cdpUrl}): ${cdpOk ? `reachable (${browserName})` : "not reachable"}`);
+
+  if (nodeMajor < 20 || !cdpOk) {
     process.exit(1);
   }
 }
@@ -165,7 +208,8 @@ function printHelp() {
 
 Usage:
   brave-mcp [options]          Start the MCP stdio server (default)
-  brave-mcp status             Check CDP connection and list open tabs
+  brave-mcp status [--json]    Check CDP connection and list open tabs
+  brave-mcp doctor             Verify Node.js, Brave binary, and CDP health
   brave-mcp launch [options]   Launch Brave with remote debugging enabled
 
 Options:
@@ -206,11 +250,18 @@ const command = args[0];
 if (command === "-h" || command === "--help") {
   printHelp();
 } else if (command === "status") {
+  const rest = args.slice(1);
+  const cdpUrl =
+    getFlagValue(rest, "--browser-url") ||
+    process.env.BRAVE_CDP_URL ||
+    DEFAULT_CDP_URL;
+  await runStatus(cdpUrl, rest.includes("--json"));
+} else if (command === "doctor") {
   const cdpUrl =
     getFlagValue(args.slice(1), "--browser-url") ||
     process.env.BRAVE_CDP_URL ||
     DEFAULT_CDP_URL;
-  await runStatus(cdpUrl);
+  await runDoctor(cdpUrl);
 } else if (command === "launch") {
   runLaunch(args.slice(1));
 } else {

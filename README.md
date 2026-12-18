@@ -86,7 +86,8 @@ Or without cloning, using `npx` directly:
 
 ```text
 brave-mcp                    Start the MCP stdio server (default: http://127.0.0.1:9222)
-brave-mcp status             Check CDP health and list open tabs
+brave-mcp status [--json]    Check CDP health and list open tabs
+brave-mcp doctor             Verify Node.js, Brave binary, and CDP reachability
 brave-mcp launch             Launch Brave with --remote-debugging-port=9222
 ```
 

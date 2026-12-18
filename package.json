@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node ./bin/brave-mcp.mjs",
     "status": "node ./bin/brave-mcp.mjs status",
+    "doctor": "node ./bin/brave-mcp.mjs doctor",
     "launch": "node ./bin/brave-mcp.mjs launch"
   },
   "keywords": [
