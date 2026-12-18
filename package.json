@@ -1,0 +1,29 @@
+{
+  "name": "brave-mcp",
+  "version": "1.0.0",
+  "description": "MCP server wrapper and launcher for connecting AI agents to an active Brave Browser session via Chrome DevTools Protocol.",
+  "type": "module",
+  "bin": {
+    "brave-mcp": "./bin/brave-mcp.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/brave-mcp.mjs",
+    "status": "node ./bin/brave-mcp.mjs status",
+    "launch": "node ./bin/brave-mcp.mjs launch"
+  },
+  "keywords": [
+    "mcp",
+    "brave",
+    "chrome-devtools-mcp",
+    "cdp",
+    "browser-automation"
+  ],
+  "author": "sujithx13",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "chrome-devtools-mcp": "latest"
+  }
+}
